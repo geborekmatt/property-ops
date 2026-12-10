@@ -1,7 +1,8 @@
 import pytest
 
-from app.agent.model import FakeModel, ModelAdapter, ModelResponse
-
+from app.agent.model import FakeModel, ModelAdapter, ModelResponse,OpenAIModel, ModelError
+from unittest.mock import AsyncMock, MagicMock, patch
+from app.config import Settings
 
 @pytest.mark.asyncio
 async def test_fake_model():
@@ -39,3 +40,84 @@ async def test_fake_model_deterministic():
     first = await model.generate("First prompt")
     second = await model.generate("Second prompt")
     assert first == second
+
+
+### Real Model Tests
+@pytest.mark.asyncio
+async def test_openai_model_success():
+    settings = Settings(
+        openai_api_key="sk-test-key",
+        openai_model="test-model",
+        _env_file=None,
+    )
+
+    mock_response = MagicMock()
+    mock_response.status = "completed"
+    mock_response.output_text = "Connection OK"
+    mock_response.usage.input_tokens = 15
+    mock_response.usage.output_tokens = 3
+
+    # Temporarily replace AsyncOpenAI inside model.py.
+    with patch("app.agent.model.AsyncOpenAI") as mock_openai:
+
+        # Simulate entering the asynchronous context manager.
+        mock_client = (
+            mock_openai.return_value.__aenter__.return_value
+        )
+
+        # Replace the asynchronous API method.
+        mock_client.responses.create = AsyncMock(
+            return_value=mock_response
+        )
+
+        # Instantiate our real model adapter.
+        model = OpenAIModel(settings)
+
+        # Execute our real application code.
+        response = await model.generate("Hello")
+
+        # Verify our adapter processed the response correctly.
+        assert response.text == "Connection OK"
+        assert response.status == "completed"
+        assert response.input_tokens == 15
+        assert response.output_tokens == 3
+
+        # Verify the API was called with the correct arguments.
+        mock_client.responses.create.assert_awaited_once_with(
+            model="test-model",
+            input="Hello",
+            max_output_tokens=settings.openai_max_output_tokens,
+            store=False,
+        )
+
+@pytest.mark.asyncio
+async def test_openai_model_incomplete_response():
+
+    settings = Settings(
+        openai_api_key="sk-test-key",
+        openai_model="test-model",
+        _env_file=None,
+    )
+
+    # Simulate an incomplete OpenAI response.
+    mock_response = MagicMock()
+    mock_response.status = "incomplete"
+
+    with patch("app.agent.model.AsyncOpenAI") as mock_openai:
+
+        mock_client = (
+            mock_openai.return_value.__aenter__.return_value
+        )
+
+        mock_client.responses.create = AsyncMock(
+            return_value=mock_response
+        )
+
+        model = OpenAIModel(settings)
+
+        # Verify that our application raises the correct exception.
+        with pytest.raises(
+            ModelError,
+            match="Model response did not complete",
+        ):
+            await model.generate("Hello")
