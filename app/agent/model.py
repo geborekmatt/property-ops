@@ -20,7 +20,7 @@ class ModelAdapter(Protocol):
     """Defines interface that model adapters must follow"""
 
     async def generate(self, prompt: str) -> ModelResponse:
-        pass
+        ...
 
 
 class ModelError(RuntimeError):

@@ -3,6 +3,7 @@ import pytest
 from app.agent.model import FakeModel, ModelAdapter, ModelResponse,OpenAIModel, ModelError
 from unittest.mock import AsyncMock, MagicMock, patch
 from app.config import Settings
+from openai import OpenAIError
 
 @pytest.mark.asyncio
 async def test_fake_model():
@@ -121,3 +122,98 @@ async def test_openai_model_incomplete_response():
             match="Model response did not complete",
         ):
             await model.generate("Hello")
+
+@pytest.mark.asyncio
+async def test_openai_model_empty_response():
+    settings = Settings(
+        openai_api_key="sk-test-key",
+        openai_model="test-model",
+        _env_file=None,
+    )
+
+    # Simulate a completed response with empty text.
+    mock_response = MagicMock()
+    mock_response.status = "completed"
+    mock_response.output_text = ""
+
+    with patch("app.agent.model.AsyncOpenAI") as mock_openai:
+        mock_client = (
+            mock_openai.return_value.__aenter__.return_value
+        )
+
+        mock_client.responses.create = AsyncMock(
+            return_value=mock_response
+        )
+
+        model = OpenAIModel(settings)
+
+        # Verify that an empty response raises ModelError.
+        with pytest.raises(
+            ModelError,
+            match="Model returned no text",
+        ):
+            await model.generate("Hello")
+
+
+@pytest.mark.asyncio
+async def test_openai_model_api_error():
+    settings = Settings(
+        openai_api_key="sk-test-key",
+        openai_model="test-model",
+        _env_file=None,
+    )
+
+    with patch("app.agent.model.AsyncOpenAI") as mock_openai:
+        mock_client = (
+            mock_openai.return_value.__aenter__.return_value
+        )
+
+        # Raise an SDK exception when the API method is awaited.
+        mock_client.responses.create = AsyncMock(
+            side_effect=OpenAIError("API request failed")
+        )
+
+        model = OpenAIModel(settings)
+
+        # Verify that the SDK exception is converted into ModelError.
+        with pytest.raises(
+            ModelError,
+            match="OpenAI request failed: OpenAIError",
+        ):
+            await model.generate("Hello")
+
+
+@pytest.mark.asyncio
+async def test_openai_model_missing_usage():
+    settings = Settings(
+        openai_api_key="sk-test-key",
+        openai_model="test-model",
+        _env_file=None,
+    )
+
+    # Simulate a successful response without token usage data.
+    mock_response = MagicMock()
+    mock_response.status = "completed"
+    mock_response.output_text = "Connection OK"
+    mock_response.usage = None
+
+    with patch("app.agent.model.AsyncOpenAI") as mock_openai:
+        mock_client = (
+            mock_openai.return_value.__aenter__.return_value
+        )
+
+        mock_client.responses.create = AsyncMock(
+            return_value=mock_response
+        )
+
+        model = OpenAIModel(settings)
+
+        response = await model.generate("Hello")
+
+        # Verify that the response remains valid.
+        assert response.text == "Connection OK"
+        assert response.status == "completed"
+
+        # Verify that missing token usage defaults to zero.
+        assert response.input_tokens == 0
+        assert response.output_tokens == 0
