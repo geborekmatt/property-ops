@@ -106,9 +106,12 @@ async def test_openai_model_incomplete_response():
 
     with patch("app.agent.model.AsyncOpenAI") as mock_openai:
 
-        mock_client = (
-            mock_openai.return_value.__aenter__.return_value
-        )
+        # mock_client = (
+        #     mock_openai.return_value.__aenter__.return_value
+        # )
+        mock_context_manager = mock_openai.return_value
+        mock_enter = mock_context_manager.__aenter__
+        mock_client = mock_enter.return_value
 
         mock_client.responses.create = AsyncMock(
             return_value=mock_response
@@ -137,9 +140,12 @@ async def test_openai_model_empty_response():
     mock_response.output_text = ""
 
     with patch("app.agent.model.AsyncOpenAI") as mock_openai:
-        mock_client = (
-            mock_openai.return_value.__aenter__.return_value
-        )
+        # mock_client = (
+        #     mock_openai.return_value.__aenter__.return_value
+        # )
+        mock_context_manager = mock_openai.return_value
+        mock_enter = mock_context_manager.__aenter__
+        mock_client = mock_enter.return_value
 
         mock_client.responses.create = AsyncMock(
             return_value=mock_response
@@ -164,9 +170,12 @@ async def test_openai_model_api_error():
     )
 
     with patch("app.agent.model.AsyncOpenAI") as mock_openai:
-        mock_client = (
-            mock_openai.return_value.__aenter__.return_value
-        )
+        # mock_client = (
+        #     mock_openai.return_value.__aenter__.return_value
+        # )
+        mock_context_manager = mock_openai.return_value
+        mock_enter = mock_context_manager.__aenter__
+        mock_client = mock_enter.return_value
 
         # Raise an SDK exception when the API method is awaited.
         mock_client.responses.create = AsyncMock(
@@ -198,9 +207,12 @@ async def test_openai_model_missing_usage():
     mock_response.usage = None
 
     with patch("app.agent.model.AsyncOpenAI") as mock_openai:
-        mock_client = (
-            mock_openai.return_value.__aenter__.return_value
-        )
+        # mock_client = (
+        #     mock_openai.return_value.__aenter__.return_value
+        # )
+        mock_context_manager = mock_openai.return_value
+        mock_enter = mock_context_manager.__aenter__
+        mock_client = mock_enter.return_value
 
         mock_client.responses.create = AsyncMock(
             return_value=mock_response
