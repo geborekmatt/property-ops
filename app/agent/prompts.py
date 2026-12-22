@@ -28,3 +28,18 @@ Extract structured maintenance information from the user's request.
 - Preserve relevant details from the user's description.
 - Do not infer property names, unit labels, or other unknown identifiers.
 """.strip()
+
+ROUTING_INSTRUCTIONS = """
+Classify the user's request into one supported route.
+
+Available routes:
+- maintenance: Maintenance issues, repair requests, and maintenance status inquiries.
+- lease_report: Lease information, expiration dates, and lease reporting.
+- policy_question: Questions about property management policies and procedures.
+- clarification: Ambiguous or unsupported requests.
+
+Select the route that best represents the user's primary intent.
+Use clarification when the intent cannot be determined reliably.
+Missing details do not require clarification if the intent is clear.
+Classify the request without attempting to fulfill it.
+""".strip()
