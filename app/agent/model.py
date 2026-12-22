@@ -19,13 +19,15 @@ class ModelResponse:
 class ModelAdapter(Protocol):
     """Defines interface that model adapters must follow"""
 
-    async def generate(self, prompt: str) -> ModelResponse:
-        ...
+    async def generate(
+        self,
+        prompt: str,
+        instructions: str | None = None,
+    ) -> ModelResponse: ...
 
 
 class ModelError(RuntimeError):
     """Custom exception for model-related failures"""
-
 
 
 class OpenAIModel:
@@ -34,10 +36,14 @@ class OpenAIModel:
     def __init__(self, settings: Settings):
         self.settings = settings
 
-    async def generate(self, prompt: str) -> ModelResponse:
+    async def generate(
+        self,
+        prompt: str,
+        instructions: str | None = None,
+    ) -> ModelResponse:
 
         try:
-            # Async context manager 
+            # Async context manager
             async with AsyncOpenAI(
                 api_key=self.settings.get_api_key(),
                 timeout=self.settings.openai_timeout,
@@ -49,6 +55,7 @@ class OpenAIModel:
                     input=prompt,
                     max_output_tokens=(self.settings.openai_max_output_tokens),
                     store=False,
+                    instructions=instructions,
                 )
 
         except OpenAIError as exc:
@@ -78,7 +85,11 @@ class FakeModel:
     def __init__(self, response: str):
         self.response = response
 
-    async def generate(self, prompt: str) -> ModelResponse:
+    async def generate(
+        self,
+        prompt: str,
+        instructions: str | None = None,
+    ) -> ModelResponse:
 
         # Return a predetermined response for offline testing.
         return ModelResponse(

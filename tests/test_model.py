@@ -1,9 +1,17 @@
-import pytest
-
-from app.agent.model import FakeModel, ModelAdapter, ModelResponse,OpenAIModel, ModelError
 from unittest.mock import AsyncMock, MagicMock, patch
-from app.config import Settings
+
+import pytest
 from openai import OpenAIError
+
+from app.agent.model import (
+    FakeModel,
+    ModelAdapter,
+    ModelError,
+    ModelResponse,
+    OpenAIModel,
+)
+from app.config import Settings
+
 
 @pytest.mark.asyncio
 async def test_fake_model():
@@ -60,16 +68,11 @@ async def test_openai_model_success():
 
     # Temporarily replace AsyncOpenAI inside model.py.
     with patch("app.agent.model.AsyncOpenAI") as mock_openai:
-
         # Simulate entering the asynchronous context manager.
-        mock_client = (
-            mock_openai.return_value.__aenter__.return_value
-        )
+        mock_client = mock_openai.return_value.__aenter__.return_value
 
         # Replace the asynchronous API method.
-        mock_client.responses.create = AsyncMock(
-            return_value=mock_response
-        )
+        mock_client.responses.create = AsyncMock(return_value=mock_response)
 
         # Instantiate our real model adapter.
         model = OpenAIModel(settings)
@@ -89,7 +92,9 @@ async def test_openai_model_success():
             input="Hello",
             max_output_tokens=settings.openai_max_output_tokens,
             store=False,
+            instructions=None,
         )
+
 
 @pytest.mark.asyncio
 async def test_openai_model_incomplete_response():
@@ -105,7 +110,6 @@ async def test_openai_model_incomplete_response():
     mock_response.status = "incomplete"
 
     with patch("app.agent.model.AsyncOpenAI") as mock_openai:
-
         # mock_client = (
         #     mock_openai.return_value.__aenter__.return_value
         # )
@@ -113,9 +117,7 @@ async def test_openai_model_incomplete_response():
         mock_enter = mock_context_manager.__aenter__
         mock_client = mock_enter.return_value
 
-        mock_client.responses.create = AsyncMock(
-            return_value=mock_response
-        )
+        mock_client.responses.create = AsyncMock(return_value=mock_response)
 
         model = OpenAIModel(settings)
 
@@ -125,6 +127,7 @@ async def test_openai_model_incomplete_response():
             match="Model response did not complete",
         ):
             await model.generate("Hello")
+
 
 @pytest.mark.asyncio
 async def test_openai_model_empty_response():
@@ -147,9 +150,7 @@ async def test_openai_model_empty_response():
         mock_enter = mock_context_manager.__aenter__
         mock_client = mock_enter.return_value
 
-        mock_client.responses.create = AsyncMock(
-            return_value=mock_response
-        )
+        mock_client.responses.create = AsyncMock(return_value=mock_response)
 
         model = OpenAIModel(settings)
 
@@ -214,9 +215,7 @@ async def test_openai_model_missing_usage():
         mock_enter = mock_context_manager.__aenter__
         mock_client = mock_enter.return_value
 
-        mock_client.responses.create = AsyncMock(
-            return_value=mock_response
-        )
+        mock_client.responses.create = AsyncMock(return_value=mock_response)
 
         model = OpenAIModel(settings)
 
@@ -229,3 +228,46 @@ async def test_openai_model_missing_usage():
         # Verify that missing token usage defaults to zero.
         assert response.input_tokens == 0
         assert response.output_tokens == 0
+
+
+@pytest.mark.asyncio
+async def test_openai_model_with_instructions():
+    settings = Settings(
+        openai_api_key="sk-test-key",
+        openai_model="test-model",
+        _env_file=None,
+    )
+
+    # Create a simulated OpenAI response.
+    mock_response = MagicMock()
+    mock_response.status = "completed"
+    mock_response.output_text = "Hola"
+    mock_response.usage = None
+
+    # Replace the real OpenAI client.
+    with patch("app.agent.model.AsyncOpenAI") as mock_openai:
+        # Retrieve the mocked context manager's client.
+        mock_client = mock_openai.return_value.__aenter__.return_value
+
+        # Simulate an asynchronous API response.
+        mock_client.responses.create = AsyncMock(return_value=mock_response)
+
+        # Instantiate our real model adapter.
+        model = OpenAIModel(settings)
+
+        # Supply both a prompt and system instructions
+        response = await model.generate(
+            prompt="Hello",
+            instructions="Respond using only Spanish.",
+        )
+
+        assert response.text == "Hola"
+
+        # Verify that the instructions and prompt were forwarded separately to the OpenAI API method.
+        mock_client.responses.create.assert_awaited_once_with(
+            model="test-model",
+            instructions="Respond using only Spanish.",
+            input="Hello",
+            max_output_tokens=settings.openai_max_output_tokens,
+            store=False,
+        )
