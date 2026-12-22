@@ -1,9 +1,12 @@
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Protocol, TypeVar
 
 from openai import AsyncOpenAI, OpenAIError
+from pydantic import BaseModel, ValidationError
 
 from app.config import Settings
+
+T = TypeVar("T", bound=BaseModel)
 
 
 @dataclass
@@ -24,6 +27,13 @@ class ModelAdapter(Protocol):
         prompt: str,
         instructions: str | None = None,
     ) -> ModelResponse: ...
+
+    async def generate_structured(
+        self,
+        prompt: str,
+        schema: type[T],
+        instructions: str | None = None,
+    ) -> T: ...
 
 
 class ModelError(RuntimeError):
@@ -78,6 +88,50 @@ class OpenAIModel:
             output_tokens=usage.output_tokens if usage else 0,
         )
 
+    async def generate_structured(
+        self,
+        prompt: str,
+        schema: type[T],
+        instructions: str | None = None,
+    ) -> T:
+        """Generate a structured response validated against the supplied schema.
+
+        Raises:
+            ModelError: If the request fails, the response is incomplete,
+                or the output does not satisfy the schema.
+        """
+        try:
+            async with AsyncOpenAI(
+                api_key=self.settings.get_api_key(),
+                timeout=self.settings.openai_timeout,
+                max_retries=self.settings.openai_max_retries,
+            ) as client:
+                response = await client.responses.parse(
+                    model=self.settings.openai_model,
+                    instructions=instructions,
+                    input=prompt,
+                    text_format=schema,
+                    max_output_tokens=self.settings.openai_max_output_tokens,
+                    store=False,
+                )
+
+        except OpenAIError as exc:
+            raise ModelError(f"OpenAI request failed: {type(exc).__name__}") from None
+
+        except ValidationError:
+            raise ModelError("Structured response failed validation.") from None
+
+        if response.status != "completed":
+            raise ModelError("Model response did not complete.")
+
+        parsed = response.output_parsed
+
+        # A completed response may contain a refusal instead of structured output.
+        if parsed is None:
+            raise ModelError("Model returned no structured output.")
+
+        return parsed
+
 
 class FakeModel:
     """Simulates an AI model without making API requests."""
@@ -98,3 +152,14 @@ class FakeModel:
             input_tokens=0,
             output_tokens=0,
         )
+
+    async def generate_structured(
+        self,
+        prompt: str,
+        schema: type[T],
+        instructions: str | None = None,
+    ) -> T:
+        try:
+            return schema.model_validate_json(self.response)
+        except ValidationError:
+            raise ModelError("Structured response failed validation.") from None
