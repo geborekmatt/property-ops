@@ -1,18 +1,19 @@
 import argparse
 import asyncio
+import json
 
-from app.agent.model import FakeModel, ModelAdapter, OpenAIModel
-from app.agent.prompts import (
-    MAINTENANCE_INTAKE_INSTRUCTIONS,
-    PROPERTYOPS_INSTRUCTIONS,
+from app.agent.intake import (
+    extract_leasing_intake,
+    extract_maintenance_intake,
 )
+from app.agent.model import FakeModel, ModelAdapter, OpenAIModel
+from app.agent.orchestrator import process_request
 from app.config import settings
-from app.schemas.intake import MaintenanceIntake
 
 
 async def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Verify model adapter connectivity and structured outputs."
+        description="Verify model connectivity and intake workflows."
     )
 
     parser.add_argument(
@@ -21,10 +22,18 @@ async def main() -> None:
         help="Use the configured OpenAI model.",
     )
 
-    parser.add_argument(
-        "--structured",
+    group = parser.add_mutually_exclusive_group()
+
+    group.add_argument(
+        "--maintenance",
         action="store_true",
-        help="Validate structured maintenance intake generation.",
+        help="Validate maintenance intake generation.",
+    )
+
+    group.add_argument(
+        "--leasing",
+        action="store_true",
+        help="Validate leasing intake generation.",
     )
 
     args = parser.parse_args()
@@ -33,29 +42,63 @@ async def main() -> None:
 
     if args.live:
         model = OpenAIModel(settings)
-    elif args.structured:
+
+    elif args.maintenance:
         model = FakeModel(
-            """
-            {
-                "property_hint": null,
+            json.dumps({
+                "property_hint": None,
                 "unit_label": "336",
                 "category": "plumbing",
                 "description": "Leaking kitchen sink",
-                "missing_fields": ["property_hint"]
-            }
-            """
+                "missing_fields": ["property_hint"],
+            })
         )
+
+    elif args.leasing:
+        model = FakeModel(
+            json.dumps({
+                "request_type": "availability_inquiry",
+                "property_hint": None,
+                "desired_location": "Indianapolis",
+                "bedrooms": 2,
+                "budget": 1500.0,
+                "move_in_date": None,
+                "lease_term": None,
+                "pets": None,
+                "question": "Are there any available apartments?",
+                "missing_fields": [
+                    "property_hint",
+                    "move_in_date",
+                    "lease_term",
+                    "pets",
+                ],
+            })
+        )
+
     else:
         model = FakeModel("Connection OK")
 
-    if args.structured:
-        intake = await model.generate_structured(
-            prompt="My kitchen sink in unit 336 is leaking.",
-            schema=MaintenanceIntake,
-            instructions=(
-                f"{PROPERTYOPS_INSTRUCTIONS}\n\n{MAINTENANCE_INTAKE_INSTRUCTIONS}"
-            ),
+    if args.maintenance:
+        prompt = "My kitchen sink in unit 336 is leaking."
+
+        if args.live:
+            intake = await process_request(model, prompt)
+        else:
+            intake = await extract_maintenance_intake(model, prompt)
+
+        print(intake.model_dump_json(indent=4))
+
+    elif args.leasing:
+        prompt = (
+            "Are there any available two-bedroom apartments "
+            "in Indianapolis for $1500 per month?"
         )
+
+        if args.live:
+            intake = await process_request(model, prompt)
+        else:
+            intake = await extract_leasing_intake(model, prompt)
+
         print(intake.model_dump_json(indent=4))
 
     else:
