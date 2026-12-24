@@ -7,6 +7,7 @@ RequestRoute = Literal[
     "lease_report",
     "policy_question",
     "clarification",
+    "leasing",
 ]
 
 
