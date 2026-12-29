@@ -84,6 +84,7 @@ def test_agent_request_maintenance(client):
         "intake": intake,
     }
 
+
 def test_agent_request_leasing(client):
     intake = {
         "request_type": "availability_inquiry",
@@ -117,8 +118,7 @@ def test_agent_request_leasing(client):
         "/api/agent/request",
         json={
             "message": (
-                "I'm looking for a two-bedroom apartment "
-                "in Indianapolis under $1,500."
+                "I'm looking for a two-bedroom apartment in Indianapolis under $1,500."
             )
         },
     )
@@ -128,3 +128,17 @@ def test_agent_request_leasing(client):
         "route": "leasing",
         "intake": intake,
     }
+
+
+def test_agent_request_model_error(client):
+    model = FakeModel("Invalid JSON")
+
+    app.dependency_overrides[get_model] = lambda: model
+
+    response = client.post(
+        "/api/agent/request",
+        json={"message": "My dishwasher is broken."},
+    )
+
+    assert response.status_code == 502
+    assert response.json() == {"detail": "AI model request failed."}
