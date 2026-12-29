@@ -45,34 +45,38 @@ async def main() -> None:
 
     elif args.maintenance:
         model = FakeModel(
-            json.dumps({
-                "property_hint": None,
-                "unit_label": "336",
-                "category": "plumbing",
-                "description": "Leaking kitchen sink",
-                "missing_fields": ["property_hint"],
-            })
+            json.dumps(
+                {
+                    "property_hint": None,
+                    "unit_label": "336",
+                    "category": "plumbing",
+                    "description": "Leaking kitchen sink",
+                    "missing_fields": ["property_hint"],
+                }
+            )
         )
 
     elif args.leasing:
         model = FakeModel(
-            json.dumps({
-                "request_type": "availability_inquiry",
-                "property_hint": None,
-                "desired_location": "Indianapolis",
-                "bedrooms": 2,
-                "budget": 1500.0,
-                "move_in_date": None,
-                "lease_term": None,
-                "pets": None,
-                "question": "Are there any available apartments?",
-                "missing_fields": [
-                    "property_hint",
-                    "move_in_date",
-                    "lease_term",
-                    "pets",
-                ],
-            })
+            json.dumps(
+                {
+                    "request_type": "availability_inquiry",
+                    "property_hint": None,
+                    "desired_location": "Indianapolis",
+                    "bedrooms": 2,
+                    "budget": 1500.0,
+                    "move_in_date": None,
+                    "lease_term": None,
+                    "pets": None,
+                    "question": "Are there any available apartments?",
+                    "missing_fields": [
+                        "property_hint",
+                        "move_in_date",
+                        "lease_term",
+                        "pets",
+                    ],
+                }
+            )
         )
 
     else:

@@ -22,7 +22,6 @@ MaintenanceMissingField = Literal[
 
 
 class MaintenanceIntake(BaseModel):
-
     model_config = ConfigDict(
         extra="forbid",
         strict=True,
@@ -136,20 +135,13 @@ class LeasingIntake(BaseModel):
             "question",
         ]
 
-        expected_missing = {
-            field for field in fields
-            if getattr(self, field) is None
-        }
+        expected_missing = {field for field in fields if getattr(self, field) is None}
         actual_missing = set(self.missing_fields)
 
         if expected_missing != actual_missing:
-            raise ValueError(
-                "missing_fields must match fields containing None"
-            )
+            raise ValueError("missing_fields must match fields containing None")
 
         if len(self.missing_fields) != len(actual_missing):
-            raise ValueError(
-                "missing_fields must not contain duplicates"
-            )
+            raise ValueError("missing_fields must not contain duplicates")
 
         return self
