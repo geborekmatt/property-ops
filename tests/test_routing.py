@@ -20,6 +20,7 @@ from app.schemas.routing import RoutingDecision
         ("Which leases expire next month?", "lease_report"),
         ("Are residents allowed to have pets?", "policy_question"),
         ("Can you help me?", "clarification"),
+        ("Are there any two-bedroom apartments available?", "leasing"),
     ],
 )
 async def test_classify_request(prompt, expected_route):
