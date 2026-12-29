@@ -1,3 +1,4 @@
+from collections import deque
 from dataclasses import dataclass
 from typing import Protocol, TypeVar
 
@@ -136,18 +137,27 @@ class OpenAIModel:
 class FakeModel:
     """Simulates an AI model without making API requests."""
 
-    def __init__(self, response: str):
+    def __init__(self, response: str | list[str]):
         self.response = response
+        self.responses = deque(response if isinstance(response, list) else [])
+
+    def _next_response(self) -> str:
+
+        if isinstance(self.response, str):
+            return self.response
+
+        if not self.responses:
+            raise ModelError("No fake responses remaining.")
+
+        return self.responses.popleft()
 
     async def generate(
         self,
         prompt: str,
         instructions: str | None = None,
     ) -> ModelResponse:
-
-        # Return a predetermined response for offline testing.
         return ModelResponse(
-            text=self.response,
+            text=self._next_response(),
             status="completed",
             input_tokens=0,
             output_tokens=0,
@@ -160,6 +170,6 @@ class FakeModel:
         instructions: str | None = None,
     ) -> T:
         try:
-            return schema.model_validate_json(self.response)
+            return schema.model_validate_json(self._next_response())
         except ValidationError:
             raise ModelError("Structured response failed validation.") from None

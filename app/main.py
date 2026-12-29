@@ -2,6 +2,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from app.api.routes.agent import router as agent_router
+
 app = FastAPI(title="PropertyOps")
 app.add_middleware(
     CORSMiddleware,
@@ -9,6 +11,7 @@ app.add_middleware(
     allow_methods=["GET"],
     allow_headers=[],
 )
+app.include_router(agent_router)
 
 
 class Health(BaseModel):

@@ -479,3 +479,20 @@ async def test_openai_model_structured_incomplete_response():
                 prompt="Report a maintenance issue.",
                 schema=MaintenanceIntake,
             )
+
+
+@pytest.mark.asyncio
+async def test_fake_model_sequential_responses():
+    model = FakeModel(["First response", "Second response"])
+
+    first = await model.generate("First prompt")
+    second = await model.generate("Second prompt")
+
+    assert first.text == "First response"
+    assert second.text == "Second response"
+
+    with pytest.raises(
+        ModelError,
+        match="No fake responses remaining.",
+    ):
+        await model.generate("Third prompt")
