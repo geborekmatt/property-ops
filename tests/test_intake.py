@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.schemas.intake import MaintenanceIntake, LeasingIntake
+from app.schemas.intake import LeasingIntake, MaintenanceIntake
 
 
 def test_valid_maintenance_intake():
@@ -198,6 +198,7 @@ def leasing_payload() -> dict:
         ],
     }
 
+
 def test_valid_leasing_intake(leasing_payload: dict) -> None:
     intake = LeasingIntake(**leasing_payload)
 
@@ -211,10 +212,49 @@ def test_valid_leasing_intake(leasing_payload: dict) -> None:
     assert intake.pets is None
     assert intake.question == leasing_payload["question"]
     assert intake.missing_fields == leasing_payload["missing_fields"]
-    
+
 
 def test_invalid_leasing_request_type(leasing_payload: dict) -> None:
     leasing_payload["request_type"] = "invalid_request_type"
 
     with pytest.raises(ValidationError, match="request_type"):
+        LeasingIntake(**leasing_payload)
+
+
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("bedrooms", -1),
+        ("budget", 0),
+        ("budget", -1500.0),
+        ("lease_term", 0),
+        ("lease_term", -12),
+    ],
+)
+def test_invalid_leasing_numeric_fields(
+    leasing_payload: dict,
+    field: str,
+    value: float,
+) -> None:
+    leasing_payload[field] = value
+
+    with pytest.raises(ValidationError, match=field):
+        LeasingIntake(**leasing_payload)
+
+
+@pytest.mark.parametrize(
+    "missing_fields",
+    [
+        ["property_hint", "move_in_date", "lease_term"],
+        ["property_hint", "move_in_date", "lease_term", "pets", "budget"],
+        ["property_hint", "move_in_date", "lease_term", "pets", "pets"],
+    ],
+)
+def test_invalid_leasing_missing_fields(
+    leasing_payload: dict,
+    missing_fields: list[str],
+) -> None:
+    leasing_payload["missing_fields"] = missing_fields
+
+    with pytest.raises(ValidationError, match="missing_fields"):
         LeasingIntake(**leasing_payload)
