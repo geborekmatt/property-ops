@@ -1,6 +1,8 @@
 from pydantic import BaseModel, ConfigDict, Field
-from app.schemas.routing import RequestRoute
+
 from app.schemas.intake import LeasingIntake, MaintenanceIntake
+from app.schemas.routing import RequestRoute
+
 
 class AgentRequest(BaseModel):
     """Incoming natural-language request to the PO agent"""
