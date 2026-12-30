@@ -3,8 +3,8 @@ from unittest.mock import AsyncMock
 import pytest
 from pydantic import BaseModel
 
-from app.agent.tools.base import Tool, ToolError
-from app.agent.tools.registry import ToolRegistry
+from backend.agent.tools.base import Tool, ToolError
+from backend.agent.tools.registry import ToolRegistry
 
 
 class SampleArgs(BaseModel):

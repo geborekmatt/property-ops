@@ -1,9 +1,9 @@
-from app.agent.model import ModelAdapter
-from app.agent.prompts import (
+from backend.agent.model import ModelAdapter
+from backend.agent.prompts import (
     PROPERTYOPS_INSTRUCTIONS,
     ROUTING_INSTRUCTIONS,
 )
-from app.schemas.routing import RoutingDecision
+from backend.schemas.routing import RoutingDecision
 
 
 async def classify_request(

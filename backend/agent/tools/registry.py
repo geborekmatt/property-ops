@@ -1,6 +1,6 @@
 from typing import Any
 
-from app.agent.tools.base import Tool, ToolError
+from backend.agent.tools.base import Tool, ToolError
 
 
 class ToolRegistry:

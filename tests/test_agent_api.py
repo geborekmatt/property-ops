@@ -3,9 +3,9 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from app.agent.model import FakeModel
-from app.api.dependencies import get_model
-from app.main import app
+from backend.agent.model import FakeModel
+from backend.api.dependencies import get_model
+from backend.main import app
 
 
 @pytest.fixture

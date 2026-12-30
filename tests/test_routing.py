@@ -3,13 +3,13 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from app.agent.model import FakeModel, ModelAdapter, ModelError
-from app.agent.prompts import (
+from backend.agent.model import FakeModel, ModelAdapter, ModelError
+from backend.agent.prompts import (
     PROPERTYOPS_INSTRUCTIONS,
     ROUTING_INSTRUCTIONS,
 )
-from app.agent.routing import classify_request
-from app.schemas.routing import RoutingDecision
+from backend.agent.routing import classify_request
+from backend.schemas.routing import RoutingDecision
 
 
 @pytest.mark.asyncio

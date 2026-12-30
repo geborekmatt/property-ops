@@ -1,10 +1,10 @@
-from app.agent.model import ModelAdapter
-from app.agent.prompts import (
+from backend.agent.model import ModelAdapter
+from backend.agent.prompts import (
     LEASING_INTAKE_INSTRUCTIONS,
     MAINTENANCE_INTAKE_INSTRUCTIONS,
     PROPERTYOPS_INSTRUCTIONS,
 )
-from app.schemas.intake import LeasingIntake, MaintenanceIntake
+from backend.schemas.intake import LeasingIntake, MaintenanceIntake
 
 
 async def extract_maintenance_intake(

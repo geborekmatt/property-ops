@@ -1,7 +1,7 @@
 from functools import lru_cache
 
-from app.agent.model import ModelAdapter, OpenAIModel
-from app.config import settings
+from backend.agent.model import ModelAdapter, OpenAIModel
+from backend.config import settings
 
 
 @lru_cache(maxsize=1)

@@ -1,6 +1,6 @@
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.schemas.intake import MaintenanceCategory
+from backend.schemas.intake import MaintenanceCategory
 
 
 class CreateMaintenanceRequestArgs(BaseModel):

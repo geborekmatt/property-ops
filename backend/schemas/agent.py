@@ -1,7 +1,7 @@
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.schemas.intake import LeasingIntake, MaintenanceIntake
-from app.schemas.routing import RequestRoute
+from backend.schemas.intake import LeasingIntake, MaintenanceIntake
+from backend.schemas.routing import RequestRoute
 
 
 class AgentRequest(BaseModel):

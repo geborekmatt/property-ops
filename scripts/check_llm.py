@@ -2,13 +2,13 @@ import argparse
 import asyncio
 import json
 
-from app.agent.intake import (
+from backend.agent.intake import (
     extract_leasing_intake,
     extract_maintenance_intake,
 )
-from app.agent.model import FakeModel, ModelAdapter, OpenAIModel
-from app.agent.orchestrator import process_request
-from app.config import settings
+from backend.agent.model import FakeModel, ModelAdapter, OpenAIModel
+from backend.agent.orchestrator import process_request
+from backend.config import settings
 
 
 async def main() -> None:
