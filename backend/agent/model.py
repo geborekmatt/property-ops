@@ -5,7 +5,7 @@ from typing import Protocol, TypeVar
 from openai import AsyncOpenAI, OpenAIError
 from pydantic import BaseModel, ValidationError
 
-from app.config import Settings
+from backend.config import Settings
 
 T = TypeVar("T", bound=BaseModel)
 

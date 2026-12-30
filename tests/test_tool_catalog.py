@@ -1,10 +1,10 @@
 import pytest
 
-from app.agent.tools.catalog import build_tool_registry
-from app.agent.tools.leasing import SearchAvailableUnitsResult
-from app.agent.tools.maintenance import CreateMaintenanceRequestResult
-from app.agent.tools.policies import SearchPropertyPolicyResult
-from app.agent.tools.reporting import GetExpiringLeasesResult
+from backend.agent.tools.catalog import build_tool_registry
+from backend.agent.tools.leasing import SearchAvailableUnitsResult
+from backend.agent.tools.maintenance import CreateMaintenanceRequestResult
+from backend.agent.tools.policies import SearchPropertyPolicyResult
+from backend.agent.tools.reporting import GetExpiringLeasesResult
 
 
 def test_build_tool_registry():

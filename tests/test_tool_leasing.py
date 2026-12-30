@@ -1,6 +1,6 @@
 import pytest
 
-from app.agent.tools.leasing import (
+from backend.agent.tools.leasing import (
     SearchAvailableUnitsArgs,
     search_available_units,
 )

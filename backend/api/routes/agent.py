@@ -2,11 +2,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.agent.model import ModelAdapter, ModelError
-from app.agent.orchestrator import process_request
-from app.api.dependencies import get_model
-from app.schemas.agent import AgentRequest, AgentResponse
-from app.schemas.intake import LeasingIntake, MaintenanceIntake
+from backend.agent.model import ModelAdapter, ModelError
+from backend.agent.orchestrator import process_request
+from backend.api.dependencies import get_model
+from backend.schemas.agent import AgentRequest, AgentResponse
+from backend.schemas.intake import LeasingIntake, MaintenanceIntake
 
 router = APIRouter(prefix="/api/agent", tags=["Agent"])
 

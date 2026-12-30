@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.schemas.intake import LeasingIntake, MaintenanceIntake
+from backend.schemas.intake import LeasingIntake, MaintenanceIntake
 
 
 def test_valid_maintenance_intake():

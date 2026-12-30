@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.agent.tools.reporting import (
+from backend.agent.tools.reporting import (
     GetExpiringLeasesArgs,
     get_expiring_leases,
 )

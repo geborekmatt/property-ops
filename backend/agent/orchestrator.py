@@ -1,11 +1,11 @@
-from app.agent.intake import (
+from backend.agent.intake import (
     extract_leasing_intake,
     extract_maintenance_intake,
 )
-from app.agent.model import ModelAdapter
-from app.agent.routing import classify_request
-from app.schemas.intake import LeasingIntake, MaintenanceIntake
-from app.schemas.routing import RoutingDecision
+from backend.agent.model import ModelAdapter
+from backend.agent.routing import classify_request
+from backend.schemas.intake import LeasingIntake, MaintenanceIntake
+from backend.schemas.routing import RoutingDecision
 
 
 async def process_request(

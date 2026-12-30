@@ -5,15 +5,15 @@ import pytest
 from openai import OpenAIError
 from pydantic import ValidationError
 
-from app.agent.model import (
+from backend.agent.model import (
     FakeModel,
     ModelAdapter,
     ModelError,
     ModelResponse,
     OpenAIModel,
 )
-from app.config import Settings
-from app.schemas.intake import MaintenanceIntake
+from backend.config import Settings
+from backend.schemas.intake import MaintenanceIntake
 
 
 @pytest.fixture
@@ -139,7 +139,7 @@ async def test_openai_model_success():
     mock_response.usage.input_tokens = 15
     mock_response.usage.output_tokens = 3
 
-    with patch("app.agent.model.AsyncOpenAI") as mock_openai:
+    with patch("backend.agent.model.AsyncOpenAI") as mock_openai:
         mock_context_manager = mock_openai.return_value
         mock_enter = mock_context_manager.__aenter__
         mock_client = mock_enter.return_value
@@ -174,7 +174,7 @@ async def test_openai_model_incomplete_response():
     mock_response = MagicMock()
     mock_response.status = "incomplete"
 
-    with patch("app.agent.model.AsyncOpenAI") as mock_openai:
+    with patch("backend.agent.model.AsyncOpenAI") as mock_openai:
         mock_context_manager = mock_openai.return_value
         mock_enter = mock_context_manager.__aenter__
         mock_client = mock_enter.return_value
@@ -202,7 +202,7 @@ async def test_openai_model_empty_response():
     mock_response.status = "completed"
     mock_response.output_text = ""
 
-    with patch("app.agent.model.AsyncOpenAI") as mock_openai:
+    with patch("backend.agent.model.AsyncOpenAI") as mock_openai:
         mock_context_manager = mock_openai.return_value
         mock_enter = mock_context_manager.__aenter__
         mock_client = mock_enter.return_value
@@ -226,7 +226,7 @@ async def test_openai_model_api_error():
         _env_file=None,
     )
 
-    with patch("app.agent.model.AsyncOpenAI") as mock_openai:
+    with patch("backend.agent.model.AsyncOpenAI") as mock_openai:
         mock_context_manager = mock_openai.return_value
         mock_enter = mock_context_manager.__aenter__
         mock_client = mock_enter.return_value
@@ -257,7 +257,7 @@ async def test_openai_model_missing_usage():
     mock_response.output_text = "Connection OK"
     mock_response.usage = None
 
-    with patch("app.agent.model.AsyncOpenAI") as mock_openai:
+    with patch("backend.agent.model.AsyncOpenAI") as mock_openai:
         mock_context_manager = mock_openai.return_value
         mock_enter = mock_context_manager.__aenter__
         mock_client = mock_enter.return_value
@@ -288,7 +288,7 @@ async def test_openai_model_with_instructions():
     mock_response.output_text = "Hola"
     mock_response.usage = None
 
-    with patch("app.agent.model.AsyncOpenAI") as mock_openai:
+    with patch("backend.agent.model.AsyncOpenAI") as mock_openai:
         mock_context_manager = mock_openai.return_value
         mock_enter = mock_context_manager.__aenter__
         mock_client = mock_enter.return_value
@@ -328,7 +328,7 @@ async def test_openai_model_structured_success(maintenance_payload):
     mock_response.status = "completed"
     mock_response.output_parsed = MaintenanceIntake(**maintenance_payload)
 
-    with patch("app.agent.model.AsyncOpenAI") as mock_openai:
+    with patch("backend.agent.model.AsyncOpenAI") as mock_openai:
         mock_context_manager = mock_openai.return_value
         mock_enter = mock_context_manager.__aenter__
         mock_client = mock_enter.return_value
@@ -364,7 +364,7 @@ async def test_openai_model_structured_api_error():
         _env_file=None,
     )
 
-    with patch("app.agent.model.AsyncOpenAI") as mock_openai:
+    with patch("backend.agent.model.AsyncOpenAI") as mock_openai:
         mock_context_manager = mock_openai.return_value
         mock_enter = mock_context_manager.__aenter__
         mock_client = mock_enter.return_value
@@ -400,7 +400,7 @@ async def test_openai_model_structured_validation_error(
     with pytest.raises(ValidationError) as validation_error:
         MaintenanceIntake(**maintenance_payload)
 
-    with patch("app.agent.model.AsyncOpenAI") as mock_openai:
+    with patch("backend.agent.model.AsyncOpenAI") as mock_openai:
         mock_context_manager = mock_openai.return_value
         mock_enter = mock_context_manager.__aenter__
         mock_client = mock_enter.return_value
@@ -431,7 +431,7 @@ async def test_openai_model_structured_refusal():
     mock_response.status = "completed"
     mock_response.output_parsed = None
 
-    with patch("app.agent.model.AsyncOpenAI") as mock_openai:
+    with patch("backend.agent.model.AsyncOpenAI") as mock_openai:
         mock_context_manager = mock_openai.return_value
         mock_enter = mock_context_manager.__aenter__
         mock_client = mock_enter.return_value
@@ -462,7 +462,7 @@ async def test_openai_model_structured_incomplete_response():
     mock_response.status = "incomplete"
     mock_response.output_parsed = None
 
-    with patch("app.agent.model.AsyncOpenAI") as mock_openai:
+    with patch("backend.agent.model.AsyncOpenAI") as mock_openai:
         mock_context_manager = mock_openai.return_value
         mock_enter = mock_context_manager.__aenter__
         mock_client = mock_enter.return_value

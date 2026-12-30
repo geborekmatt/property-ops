@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.agent.tools.policies import (
+from backend.agent.tools.policies import (
     SearchPropertyPolicyArgs,
     search_property_policy,
 )
