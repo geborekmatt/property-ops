@@ -1,4 +1,5 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -23,10 +24,11 @@ class GetExpiringLeasesResult(BaseModel):
     leases: list[ExpiringLease]
     total_count: int
 
+
 async def get_expiring_leases(
     args: GetExpiringLeasesArgs,
 ) -> GetExpiringLeasesResult:
-    today = date.today()
+    today = datetime.now(ZoneInfo("America/Indiana/Indianapolis")).date()
     cutoff_date = today + timedelta(days=args.days)
 
     leases = [
@@ -57,17 +59,11 @@ async def get_expiring_leases(
     ]
 
     leases = [
-        lease
-        for lease in leases
-        if today <= lease.expiration_date <= cutoff_date
+        lease for lease in leases if today <= lease.expiration_date <= cutoff_date
     ]
 
     if args.property_id is not None:
-        leases = [
-            lease
-            for lease in leases
-            if lease.property_id == args.property_id
-        ]
+        leases = [lease for lease in leases if lease.property_id == args.property_id]
 
     return GetExpiringLeasesResult(
         leases=leases,
